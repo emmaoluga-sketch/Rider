@@ -1,0 +1,659 @@
+basePath: /v2
+definitions:
+  auth.LoginUserDTO:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.RegisterUserDTO:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 8
+        type: string
+      phone_number:
+        type: string
+      role:
+        default: rider
+        enum:
+        - rider
+        - driver
+        - admin
+        type: string
+    required:
+    - email
+    - password
+    - phone_number
+    - role
+    type: object
+  driver.DriverProfileDTO:
+    properties:
+      citizenship_id:
+        type: string
+      full_name:
+        type: string
+      license_number:
+        type: string
+      profile_picture:
+        type: string
+      status:
+        enum:
+        - active
+        - inactive
+        - suspended
+        type: string
+    required:
+    - citizenship_id
+    - full_name
+    - license_number
+    - status
+    type: object
+  rider.DropoffLocation:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+    type: object
+  rider.PickupLocation:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+    type: object
+  rider.RideRequestDTO:
+    properties:
+      dropoff_location:
+        $ref: '#/definitions/rider.DropoffLocation'
+      pickup_location:
+        $ref: '#/definitions/rider.PickupLocation'
+    required:
+    - dropoff_location
+    - pickup_location
+    type: object
+  rider.RiderProfileDTO:
+    properties:
+      emergency_contact:
+        type: string
+      name:
+        type: string
+      profile_picture:
+        type: string
+    required:
+    - emergency_contact
+    - name
+    type: object
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a sample server for a ride-sharing application.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Rider Backend API
+  version: "1.0"
+paths:
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginUserDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            type: object
+      summary: Login user
+      tags:
+      - auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Register payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterUserDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      summary: Register user
+      tags:
+      - auth
+  /api/v1/drivers/accept-ride:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Ride acceptance payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            ride_id:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Accept ride
+      tags:
+      - drivers
+  /api/v1/drivers/location:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Location payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update driver location
+      tags:
+      - drivers
+  /api/v1/drivers/nearby:
+    get:
+      parameters:
+      - description: Latitude
+        in: query
+        name: lat
+        required: true
+        type: number
+      - description: Longitude
+        in: query
+        name: lng
+        required: true
+        type: number
+      - description: Radius in km
+        in: query
+        name: radius
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      summary: Get nearby drivers
+      tags:
+      - drivers
+  /api/v1/drivers/profile:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Driver profile payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/driver.DriverProfileDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create driver profile
+      tags:
+      - drivers
+  /api/v1/riders/profile:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rider profile payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/rider.RiderProfileDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create rider profile
+      tags:
+      - riders
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rider profile payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/rider.RiderProfileDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update rider profile
+      tags:
+      - riders
+  /api/v1/riders/rating:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rating payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            rating:
+              type: number
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update rider rating
+      tags:
+      - riders
+  /api/v1/riders/request:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Ride request payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/rider.RideRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Request ride
+      tags:
+      - riders
+  /api/v1/rides/active:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: object
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      summary: List active rides
+      tags:
+      - rides
+  /api/v1/vehicles:
+    delete:
+      parameters:
+      - description: Vehicle ID
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete vehicle
+      tags:
+      - vehicles
+    get:
+      parameters:
+      - description: Vehicle ID
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get vehicle by ID
+      tags:
+      - vehicles
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Vehicle payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            brand:
+              type: string
+            color:
+              type: string
+            driver_id:
+              type: string
+            model:
+              type: string
+            plate_number:
+              type: string
+            vehicle_type:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create vehicle
+      tags:
+      - vehicles
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Vehicle update payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            brand:
+              type: string
+            color:
+              type: string
+            id:
+              type: string
+            is_active:
+              type: boolean
+            model:
+              type: string
+            plate_number:
+              type: string
+            vehicle_type:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update vehicle
+      tags:
+      - vehicles
+  /api/v1/vehicles/by-driver:
+    get:
+      parameters:
+      - description: Driver ID
+        in: query
+        name: driver_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get vehicles by driver
+      tags:
+      - vehicles
+  /api/v1/vehicles/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Vehicle status payload
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            id:
+              type: string
+            is_active:
+              type: boolean
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update vehicle status
+      tags:
+      - vehicles
+swagger: "2.0"
